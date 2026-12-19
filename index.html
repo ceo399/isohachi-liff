@@ -48,7 +48,6 @@
     <label for="name">氏名</label>
     <input id="name" type="text" autocomplete="name" placeholder="例：磯辺　太郎">
     <button id="btnOk" class="ok">許可する</button>
-    <button id="btnNg" class="ng">許可しない</button>
     <div id="err" class="err"></div>
   </div>
 
@@ -72,7 +71,7 @@ const CONFIG = {
 
 const $ = (id) => document.getElementById(id);
 const DONE_TEXT = {
-  allow: '磯八ニュースのデジタル版に、<br>役員として氏名を載せます。<br>取り消すときは、もう一度<br>このリンクを開いてください。',
+  allow: '磯八ニュースのデジタル版に、<br>役員として氏名を載せます。<br>取り消すときは、<br>自治会の役員にお知らせください。',
   deny: '氏名は載せません。<br>考えが変わったときは、もう一度<br>このリンクを開いてください。',
 };
 
@@ -90,7 +89,7 @@ async function callApi(action, extra) {
 
 function showNow(st) {
   if (!st || !st.result) return;
-  $('now').textContent = 'いまの答え：' + st.result + '（' + st.at + '）。答えを変えるときは、もう一度押してください。';
+  $('now').textContent = '受け付け済み（' + st.at + '）。番地か氏名を直すときは、もう一度押してください。';
   $('now').classList.remove('hidden');
   if (st.banchi) $('banchi').value = st.banchi;
   if (st.name) $('name').value = st.name;
@@ -101,7 +100,7 @@ async function send(action) {
   const name = $('name').value.trim();
   $('err').textContent = '';
   if (!banchi || !name) { $('err').textContent = '番地と氏名を書いてください。'; return; }
-  $('btnOk').disabled = $('btnNg').disabled = true;
+  $('btnOk').disabled = true;
   try {
     await callApi(action, { banchi, name });
     $('doneText').innerHTML = DONE_TEXT[action];
@@ -110,7 +109,7 @@ async function send(action) {
   } catch (e) {
     $('err').textContent = e.message;
   } finally {
-    $('btnOk').disabled = $('btnNg').disabled = false;
+    $('btnOk').disabled = false;
   }
 }
 
@@ -128,7 +127,6 @@ async function main() {
 }
 
 $('btnOk').addEventListener('click', () => send('allow'));
-$('btnNg').addEventListener('click', () => send('deny'));
 main();
 </script>
 </body>
