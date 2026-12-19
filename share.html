@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ボタンつきの案内を送る</title>
+<style>
+  body{ margin:0; font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic","Meiryo",sans-serif; color:#1f2328; background:#f7f9fa; font-size:16px; line-height:1.6; }
+  .bar{ background:#1d3557; color:#fff; font-weight:700; padding:14px 18px; }
+  main{ max-width:480px; margin:0 auto; padding:20px 18px 40px; }
+  .card{ background:#fff; border:1px solid #d5dde2; border-radius:12px; padding:14px; margin-bottom:16px; }
+  .t{ font-weight:700; color:#1d3557; }
+  .s{ font-size:14px; color:#5b6470; margin-top:4px; }
+  button{ display:block; width:100%; border:none; border-radius:12px; padding:14px; font-size:17px; font-weight:700; font-family:inherit; margin-top:12px; cursor:pointer; color:#fff; }
+  .demo{ background:#2a7f8f; } .real{ background:#e07a2e; }
+  #msg{ margin-top:10px; font-weight:700; color:#1d3557; }
+</style>
+</head>
+<body>
+<div class="bar">ボタンつきの案内を送る</div>
+<main>
+  <div class="card">
+    <div class="t">体験版の案内</div>
+    <div class="s">普通のグループチャット向けです。ボタンを押すと、本番と同じ画面の体験版が LINE の中で開きます。何も記録されません。</div>
+    <button class="demo" id="bDemo">体験版の案内を送る</button>
+  </div>
+  <div class="card">
+    <div class="t">本番の案内</div>
+    <div class="s">磯八チャット向けです。ボタンを押すと、ご承諾の画面が開き、自治会の一覧に ○ が付きます。</div>
+    <button class="real" id="bReal">本番の案内を送る</button>
+  </div>
+  <div class="s">押すと、送り先のトークを選ぶ画面が出ます。あなたの名前で送られます。</div>
+  <div id="msg"></div>
+</main>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+const LIFF_ID = '2013284209-dxuuk8gJ';
+const BASE = 'https://liff.line.me/' + LIFF_ID;
+const IMG = 'https://ceo399.github.io/isohachi-liff/og.png';
+const BANCHI = '1-2、3-13、4-12、5-9、6-4、7-11、8-5、9-3、10-8、11-9、12-6、13-8、14-7-1、15-5、15-6、16-7、17-2、18-4、19-12、20-3、23-2';
+
+function bubble(opt) {
+  const body = [
+    { type: 'text', text: opt.kicker, size: 'xs', color: '#2a7f8f', weight: 'bold' },
+    { type: 'text', text: '新役員の氏名の掲載におけるご承諾', size: 'lg', weight: 'bold', color: '#1d3557', wrap: true, margin: 'sm' },
+    { type: 'text', text: opt.lead, size: 'sm', color: '#3c4450', wrap: true, margin: 'md' },
+  ];
+  if (opt.banchi) body.push({ type: 'text', text: '対象の番地：' + BANCHI, size: 'xs', color: '#5b6470', wrap: true, margin: 'md' });
+  return {
+    type: 'flex',
+    altText: opt.alt,
+    contents: {
+      type: 'bubble',
+      hero: { type: 'image', url: IMG, size: 'full', aspectRatio: '40:21', aspectMode: 'cover', action: { type: 'uri', uri: opt.uri } },
+      body: { type: 'box', layout: 'vertical', contents: body },
+      footer: { type: 'box', layout: 'vertical', contents: [
+        { type: 'button', style: 'primary', color: '#e07a2e', height: 'md', action: { type: 'uri', label: opt.label, uri: opt.uri } },
+      ] },
+    },
+  };
+}
+
+const MSG = {
+  demo: bubble({
+    alt: '【体験版】新役員の氏名の掲載におけるご承諾',
+    kicker: '磯辺8丁目自治会　体験版',
+    lead: '本番と同じ画面で、ご承諾の手続きを試せます。押しても何も送られず、記録もされません。',
+    label: '体験版を開く',
+    uri: BASE + '/try.html',
+  }),
+  real: bubble({
+    alt: '新役員の氏名の掲載におけるご承諾（磯辺8丁目自治会）',
+    kicker: '磯辺8丁目自治会　手続き30秒',
+    lead: '磯八ニュースのデジタル版に、新役員の皆様の氏名を載せることのご承諾をお願いします。掲示板をはじめ、不特定多数の方が見る紙媒体には掲載いたしません。',
+    banchi: true,
+    label: 'ご承諾のページへ',
+    uri: BASE,
+  }),
+};
+
+async function share(kind) {
+  const m = document.getElementById('msg');
+  m.textContent = '';
+  try {
+    if (!liff.isApiAvailable('shareTargetPicker')) { m.textContent = 'この端末では送れません。LINE の中で開いてください。'; return; }
+    const r = await liff.shareTargetPicker([MSG[kind]]);
+    m.textContent = r ? '送りました。' : '送るのをやめました。';
+  } catch (e) {
+    m.textContent = '送れませんでした：' + e.message;
+  }
+}
+
+liff.init({ liffId: LIFF_ID }).then(() => {
+  if (!liff.isLoggedIn()) liff.login();
+}).catch((e) => { document.getElementById('msg').textContent = '開けませんでした：' + e.message; });
+document.getElementById('bDemo').addEventListener('click', () => share('demo'));
+document.getElementById('bReal').addEventListener('click', () => share('real'));
+</script>
+</body>
+</html>
