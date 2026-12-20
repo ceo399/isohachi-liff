@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新役員の氏名の掲載におけるご承諾</title>
+<meta property="og:title" content="新役員の氏名の掲載におけるご承諾　ページへ">
+<meta property="og:description" content="磯辺8丁目自治会　押すとご承諾のページが開きます。手続きは30秒です。">
+<meta property="og:image" content="https://ceo399.github.io/isohachi-liff/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<style>
+  :root{ --navy:#1d3557; --teal:#2a7f8f; --orange:#e07a2e; --gray:#5b6470; --line:#d5dde2; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic","Meiryo",sans-serif; color:#1f2328; background:#f7f9fa; font-size:16px; line-height:1.6; }
+  .bar{ background:var(--navy); color:#fff; font-weight:700; font-size:16px; padding:14px 18px; }
+  main{ max-width:480px; margin:0 auto; padding:20px 18px 40px; }
+  .q{ font-size:21px; font-weight:700; color:var(--navy); line-height:1.5; margin:0; }
+  .where{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:14px; font-size:15.5px; line-height:1.75; }
+  .where b{ color:var(--teal); }
+  label{ display:block; font-size:15px; font-weight:700; color:var(--navy); margin:16px 0 5px; }
+  input{ width:100%; background:#fff; border:1px solid #9aa7b0; border-radius:9px; padding:11px 12px; font-size:18px; font-family:inherit; }
+  button{ display:block; width:100%; border-radius:12px; padding:15px; font-size:18px; font-weight:700; font-family:inherit; margin-top:14px; cursor:pointer; }
+  .ok{ background:var(--orange); color:#fff; border:none; }
+  .ng{ background:#fff; color:var(--gray); border:1px solid #9aa7b0; margin-top:10px; }
+  button:disabled{ opacity:.55; }
+  .err{ margin-top:12px; color:#b42318; font-weight:700; }
+  .now{ background:#e6f2f3; color:var(--teal); border-radius:10px; padding:10px 14px; font-size:14.5px; margin-bottom:14px; }
+  .done{ text-align:center; padding-top:70px; }
+  .done .big{ font-size:23px; font-weight:700; color:var(--navy); margin-top:16px; }
+  .done .sub{ font-size:16px; color:var(--gray); line-height:1.8; margin-top:10px; }
+  .hidden{ display:none; }
+</style>
+</head>
+<body>
+<div class="bar">役員の氏名の掲載</div>
+<main>
+  <div id="loading">読み込んでいます。</div>
+
+  <!-- 許可を答える画面 -->
+  <div id="form" class="hidden">
+    <div id="now" class="now hidden"></div>
+    <p class="q">磯八ニュースのデジタル版に、役員としてあなたの氏名を載せてよいですか。</p>
+    <div class="where">
+      載せる所：<b>磯八ニュースのデジタル版</b>のみです。<br>
+      載せるのは<b>氏名と役職</b>だけです。<br>
+      掲示板をはじめ、不特定多数の方が見る紙媒体には掲載いたしません。
+    </div>
+    <label for="banchi">番地</label>
+    <input id="banchi" type="text" inputmode="numeric" placeholder="例：15-6">
+    <label for="name">氏名</label>
+    <input id="name" type="text" autocomplete="name" placeholder="例：磯辺　太郎">
+    <button id="btnOk" class="ok">許可する</button>
+    <div id="err" class="err"></div>
+  </div>
+
+  <!-- 受け付けの画面 -->
+  <div id="done" class="done hidden">
+    <svg width="96" height="96" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#2a7f8f"/><path d="M24 43 l12 12 l24 -26" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="big">受け付けました。</div>
+    <div id="doneText" class="sub"></div>
+  </div>
+</main>
+
+<script>
+// ===== 設定（手順書のとおりに書き換える） =====
+const CONFIG = {
+  LIFF_ID: '2013284209-dxuuk8gJ',
+  GAS_URL: 'https://script.google.com/macros/s/AKfycbyvKYh58Qt-zGz0Phbt1RWGNc4BQ6OhHL3rsZGJBXJF3C0joJmcjs0fDGVNGmugZqOx/exec',
+  VERSION: '2027年度役員_氏名掲載_第1版_ウェブ',
+};
+// =============================================
+
+const $ = (id) => document.getElementById(id);
+const DONE_TEXT = {
+  allow: '磯八ニュースのデジタル版に、<br>役員として氏名を載せます。<br>取り消すときは、<br>自治会の役員にお知らせください。',
+  deny: '氏名は載せません。<br>考えが変わったときは、もう一度<br>このリンクを開いてください。',
+};
+
+async function callApi(action, extra) {
+  // text/plain にすると、ブラウザの事前の問い合わせが起きず、Apps Script がそのまま受け取れる。
+  const res = await fetch(CONFIG.GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ channel: 'web', action, version: CONFIG.VERSION }, extra || {})),
+  });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || '記録できませんでした。');
+  return data;
+}
+
+function showNow(st) {
+  if (!st || !st.result) return;
+  $('now').textContent = '受け付け済み（' + st.at + '）。番地か氏名を直すときは、もう一度押してください。';
+  $('now').classList.remove('hidden');
+  if (st.banchi) $('banchi').value = st.banchi;
+  if (st.name) $('name').value = st.name;
+}
+
+async function send(action) {
+  const banchi = $('banchi').value.trim();
+  const name = $('name').value.trim();
+  $('err').textContent = '';
+  if (!banchi || !name) { $('err').textContent = '番地と氏名を書いてください。'; return; }
+  $('btnOk').disabled = true;
+  try {
+    await callApi(action, { banchi, name });
+    $('doneText').innerHTML = DONE_TEXT[action];
+    $('form').classList.add('hidden');
+    $('done').classList.remove('hidden');
+  } catch (e) {
+    $('err').textContent = e.message;
+  } finally {
+    $('btnOk').disabled = false;
+  }
+}
+
+// ウェブ版：LINE のログインは使わない。番地と姓が名簿と合うかは、受け付けの窓口で確かめる。
+$('loading').classList.add('hidden');
+$('form').classList.remove('hidden');
+
+$('btnOk').addEventListener('click', () => send('allow'));
+</script>
+</body>
+</html>
